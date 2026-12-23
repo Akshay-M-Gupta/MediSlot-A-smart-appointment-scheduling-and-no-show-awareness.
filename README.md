@@ -2,6 +2,8 @@
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue) ![Flask](https://img.shields.io/badge/Flask-Web%20Framework-black) ![REST API](https://img.shields.io/badge/REST%20API-JSON-blue) ![ML](https://img.shields.io/badge/ML-scikit--learn-orange) ![Status](https://img.shields.io/badge/Status-Research%20Prototype-blue)
 
+live website :- https://medislot-akshay.onrender.com/
+
 **Developer:** Akshay Gupta · [GitHub](https://github.com/Akshay-M-Gupta)
 
 ## Aim
