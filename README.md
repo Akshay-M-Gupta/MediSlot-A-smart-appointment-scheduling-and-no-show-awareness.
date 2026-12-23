@@ -16,6 +16,23 @@ live website :- https://medislot-akshay.onrender.com/
 - Uses 1,200 reproducible, explicitly synthetic training examples; reports validation and holdout metrics.
 - Provides automated tests, a Windows executable build workflow and Render deployment configuration.
 
+## Step-by-Step Walkthrough & Live Outputs
+
+### Step 1 — Flask Scheduling Dashboard
+Landing page introducing the appointment no-show simulation workflow, input form, and model safeguards.
+
+![MediSlot Home Dashboard](docs/screenshots/01-home.png)
+
+### Step 2 — Real-Time No-Show Risk Prediction
+Submitting sample scheduling inputs (`lead_days: 45`, `prior_missed_demo: 4`, `reminder: No`, `Afternoon`, `Monday`) returns a `62%` higher synthetic no-show score from the selected Logistic regression model.
+
+![MediSlot No-Show Prediction Output](docs/screenshots/02-prediction.png)
+
+### Step 3 — REST API & Live JSON Exchange Inspector
+Built-in API inspector showing the live `POST /api/v1/predict` JSON request payload and `HTTP 200` response returned by the Flask server.
+
+![MediSlot REST API Inspector](docs/screenshots/03-api-inspector.png)
+
 ## Working flow
 ```mermaid
 flowchart LR
