@@ -6,6 +6,9 @@ live website :- https://medislot-akshay.onrender.com/
 
 **Developer:** Akshay Gupta · [GitHub](https://github.com/Akshay-M-Gupta)
 
+##Dataset and Project Scope
+
+MediSlot uses 1,200 synthetic appointment records generated with Python. No real patient or hospital data is used. Users can enter details such as appointment timing, previous missed appointments, and reminder status to receive a simulated no-show risk prediction. The project does not currently integrate with a real patient or hospital database and is intended as a machine learning research prototype. It has not been clinically validated and should not be used for real clinical or operational decisions.
 ## Aim
 
 **Help learners explore how scheduling factors relate to missed visits in a fictional clinic.**
