@@ -1,7 +1,7 @@
 # MediSlot — Smart Appointment Scheduling & Explainable No-Show Risk
 
-**Live Application:** https://medislot-akshay.onrender.com/  
-**GitHub Repository:** https://github.com/Akshay-M-Gupta/MediSlot-A-smart-appointment-scheduling-and-no-show-awareness.  
+**Live Application:** [https://medislot-akshay.onrender.com/](https://medislot-akshay.onrender.com/)  
+**GitHub Repository:** [Akshay-M-Gupta/MediSlot](https://github.com/Akshay-M-Gupta/MediSlot-A-smart-appointment-scheduling-and-no-show-awareness.)  
 **Development Level:** Research-Based Functional MVP *(not clinically validated)*  
 **Developer:** Akshay Gupta
 
