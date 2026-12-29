@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Dataset Explorer | MediSlot{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Dataset Explorer</h1>
+  <p class="muted">{{ meta.name }} · Source: <a href="{{ meta.source_url }}" target="_blank" rel="noopener noreferrer">{{ meta.source_url }}</a> · License: <strong>{{ meta.license }}</strong></p>
+  <div class="kpi-row mt-3">
+    <div class="kpi-box"><span>Original Records</span><strong>{{ meta.original_records }}</strong></div>
+    <div class="kpi-box"><span>Cleaned Valid Records</span><strong>{{ meta.cleaned_valid_records }}</strong></div>
+    <div class="kpi-box"><span>Selected Curated Sample</span><strong>{{ meta.selected_records }}</strong></div>
+    <div class="kpi-box"><span>Natural No-Show Rate</span><strong>{{ (meta.no_show_rate * 100)|round(1) }}%</strong></div>
+  </div>
+</section>
+
+<div class="grid-2 mt-4">
+  <section class="card">
+    <h2>Preprocessing &amp; Leakage Prevention</h2>
+    <ul class="clean-list">
+      {% for step in meta.preprocessing %}
+        <li>{{ step }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <h2>Dataset Limitations</h2>
+    <ul class="clean-list">
+      {% for lim in meta.limitations %}
+        <li>{{ lim }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<section class="card mt-4">
+  <h2>Column Descriptions</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Column</th><th>Description</th></tr></thead>
+      <tbody>
+        {% for col, desc in columns %}
+          <tr><td><code>{{ col }}</code></td><td>{{ desc }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card mt-4">
+  <div class="section-header">
+    <div>
+      <h2>Sample Records ({{ result.total }} matching)</h2>
+      <p class="muted">Search by neighborhood, date, age, gender, or appointment ID.</p>
+    </div>
+    <form method="get" action="{{ url_for('dataset_explorer') }}" class="filter-row">
+      <input type="text" name="q" value="{{ q }}" placeholder="Filter neighborhood, date...">
+      <select name="outcome">
+        <option value="all" {% if outcome == 'all' %}selected{% endif %}>All Outcomes</option>
+        <option value="noshow" {% if outcome == 'noshow' %}selected{% endif %}>No-Show (1)</option>
+        <option value="attended" {% if outcome == 'attended' %}selected{% endif %}>Attended (0)</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Appt ID</th><th>Date</th><th>Lead Days</th><th>Age</th><th>Gender</th><th>Neighborhood</th><th>SMS</th><th>No-Show</th></tr>
+      </thead>
+      <tbody>
+        {% for r in result['items'] %}
+          <tr>
+            <td>{{ r.appointment_id }}</td>
+            <td>{{ r.appointment_day }}</td>
+            <td>{{ r.lead_days }}</td>
+            <td>{{ r.age }}</td>
+            <td>{{ r.gender }}</td>
+            <td>{{ r.neighbourhood }}</td>
+            <td>{{ 'Yes' if r.sms_received else 'No' }}</td>
+            <td><span class="status-badge {% if r.no_show %}status-no_show{% else %}status-completed{% endif %}">{{ 'No-Show' if r.no_show else 'Attended' }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <span>Page {{ result.page }} of {{ result.pages }}</span>
+    <div>
+      {% if result.page > 1 %}
+        <a class="btn btn-xs btn-outline" href="{{ url_for('dataset_explorer', q=q, outcome=outcome, page=result.page-1) }}">Previous</a>
+      {% endif %}
+      {% if result.page < result.pages %}
+        <a class="btn btn-xs btn-outline" href="{{ url_for('dataset_explorer', q=q, outcome=outcome, page=result.page+1) }}">Next</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{
+  "name": "Medical Appointment No Shows (Vitoria, Brazil)",
+  "source_url": "https://www.kaggle.com/datasets/joniarroba/noshowappointments",
+  "mirror_url": "https://www.openml.org/d/43439",
+  "license": "CC BY-NC-SA 4.0",
+  "original_records": 110527,
+  "cleaned_valid_records": 110516,
+  "unique_patient_records": 62296,
+  "selected_records": 2000,
+  "no_show_positive_count": 390,
+  "no_show_rate": 0.195,
+  "preprocessing": [
+    "Removed duplicate AppointmentIDs and invalid records (negative lead_days or Age outside 0..105).",
+    "Computed lead_days from calendar ScheduledDay to AppointmentDay.",
+    "Restricted to one record per unique patient identifier to prevent patient-level train/test leakage.",
+    "Applied reproducible stratified sampling (seed=42) preserving natural no-show prevalence (~20.2%)."
+  ],
+  "limitations": [
+    "Data originates from public healthcare clinics in Vitoria, Brazil (2016) and may not generalize to other clinics.",
+    "Dataset lacks doctor specialty, exact slot time of day, weather, or patient-reported transport barriers.",
+    "Research-Based Functional MVP only; not clinically validated for patient triage or access decisions."
+  ]
+}

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MediSlot | Smart Appointment Scheduling &amp; No-Show Risk{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell nav-row">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>MediSlot</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="{{ url_for('index') }}">Overview</a>
+        <a href="{{ url_for('dataset_explorer') }}">Dataset Explorer</a>
+        <a href="{{ url_for('methodology') }}">How It Works &amp; API</a>
+        {% if current_user %}
+          <a href="{{ url_for(current_user.role + '_dashboard') }}" class="nav-portal">
+            {{ current_user.role|title }} Portal
+          </a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Sign In</a>
+        {% endif %}
+      </nav>
+      <div class="nav-actions">
+        {% if not is_demo %}
+          <form method="post" action="{{ url_for('demo_start') }}" class="inline-form">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="role" value="patient">
+            <button type="submit" class="btn btn-primary btn-sm">Try Live Demo</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+    {% if is_demo %}
+      <div class="demo-bar">
+        <div class="shell demo-bar-inner">
+          <span><strong>Isolated Demo Mode</strong> · Active as <em>{{ (demo_role or 'patient')|title }}</em> · Auto-expires after 2h inactivity</span>
+          <div class="demo-controls">
+            {% for r in ['patient', 'doctor', 'admin'] %}
+              <form method="post" action="{{ url_for('demo_switch') }}" class="inline-form">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="role" value="{{ r }}">
+                <button type="submit" class="btn btn-xs {% if demo_role == r %}btn-primary{% else %}btn-outline{% endif %}">
+                  Demo {{ r|title }}
+                </button>
+              </form>
+            {% endfor %}
+            <form method="post" action="{{ url_for('demo_reset') }}" class="inline-form">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-xs btn-warning">Reset Demo</button>
+            </form>
+            <form method="post" action="{{ url_for('demo_exit') }}" class="inline-form">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-xs btn-ghost">Exit</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% elif current_user %}
+      <div class="demo-bar">
+        <div class="shell demo-bar-inner">
+          <span>Signed in as <strong>{{ current_user.full_name }}</strong> ({{ current_user.role|title }})</span>
+          <form method="post" action="{{ url_for('logout') }}" class="inline-form">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-xs btn-outline">Sign Out</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </header>
+
+  <main class="shell main-content">
+    <div class="research-strip" role="note">
+      <strong>Research-Based Functional MVP:</strong> {{ warning_banner }}
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack" aria-live="polite">
+          {% for cat, msg in messages %}
+            <div class="flash flash-{{ cat }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div>
+        <strong>MediSlot</strong> · Research-Based Functional MVP · Developer: Akshay Gupta
+      </div>
+      <div class="footer-links">
+        <a href="{{ url_for('dataset_explorer') }}">Dataset ({{ meta.selected_records if meta else '2,000' }} Real Records)</a>
+        <a href="{{ url_for('methodology') }}#api-docs">API Docs</a>
+        <a href="https://github.com/Akshay-M-Gupta/MediSlot-A-smart-appointment-scheduling-and-no-show-awareness." target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+      </div>
+    </div>
+  </footer>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

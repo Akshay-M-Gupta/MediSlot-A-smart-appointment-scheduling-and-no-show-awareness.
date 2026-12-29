@@ -1,132 +1,81 @@
-# MediSlot — Hospital Appointment No-Show Prediction Research System
+# MediSlot — Smart Appointment Scheduling & Explainable No-Show Risk
 
-![Python](https://img.shields.io/badge/Python-3.12-blue) ![Flask](https://img.shields.io/badge/Flask-Web%20Framework-black) ![REST API](https://img.shields.io/badge/REST%20API-JSON-blue) ![ML](https://img.shields.io/badge/ML-scikit--learn-orange) ![Status](https://img.shields.io/badge/Status-Research%20Prototype-blue)
+**Live Application:** https://medislot-akshay.onrender.com/  
+**GitHub Repository:** https://github.com/Akshay-M-Gupta/MediSlot-A-smart-appointment-scheduling-and-no-show-awareness.  
+**Development Level:** Research-Based Functional MVP *(not clinically validated)*  
+**Developer:** Akshay Gupta
 
-live website :- https://medislot-akshay.onrender.com/
+---
 
-**Developer:** Akshay Gupta · [GitHub](https://github.com/Akshay-M-Gupta)
+## Project Objectives
+MediSlot transforms appointment scheduling research into a full-stack Flask + SQLite + scikit-learn web platform that:
+1. Manages full appointment lifecycles across **Patient**, **Doctor**, and **Administrator** roles with database-enforced double-booking prevention.
+2. Estimates appointment no-show risk using a model trained on **2,000 curated, patient-unique records** from the public Vitória Medical Appointment dataset—paired with Explainable AI factors and simulated reminder scheduling.
+3. Provides an instant **Try Live Demo (No Registration)** mode with isolated per-visitor sessions, auto-expiry, and **Reset Demo**.
 
-## Dataset & Project Scope
+> **Clinical Disclaimer:** MediSlot is a research-based functional MVP and is **not clinically validated**. Risk scores are intended solely to prioritize reminders and scheduling support—never to deny, cancel, or deprioritize patient care.
 
-MediSlot uses **1,200 synthetic appointment records** generated using Python to predict appointment no-show risks. No real patient data or hospital database is used.
+---
 
-Users manually enter appointment details to receive a machine learning-based risk prediction.
+## Working Features
+- **No-Signup Try Live Demo:** One-click entry with role switching (`Demo Patient`, `Demo Doctor`, `Demo Admin`), isolated `demo_session_id` records, 2-hour inactivity expiry, and `Reset Demo`.
+- **Patient Portal:** Registration/login, profile editor, department & doctor selection, live slot availability calendar, transactional booking, rescheduling, cancellation, waiting list auto-notification, simulated 24h/2h reminders, and downloadable **Confirmation PDF**.
+- **Doctor Dashboard:** Availability & schedule management, upcoming/weekly visit KPIs, attendance tracking (`confirmed`, `completed`, `no_show`, `cancelled`), risk factors, and reminder queue trigger.
+- **Administrator Dashboard:** Search, filter, and paginate appointments; manage departments and doctor availability; attendance & no-show analytics; downloadable **CSV** and **PDF** reports.
+- **Dataset Explorer & Technical Docs:** Searchable/paginated real-world records (`/dataset`), architecture & model comparison (`/methodology`), and documented REST API (`/api/v1/predict`, `/api/v1/models`, `/api/v1/slots`, `/api/v1/dataset`, `/health/`).
 
-**Disclaimer:** This project is a research-based prototype developed for educational and demonstration purposes. It is not clinically validated or intended for real-world healthcare decisions.
+---
 
-## Aim
+## Technology Stack & Architecture
+- **Backend:** Python 3.12, Flask 3.1, Gunicorn / Waitress, Werkzeug password hashing, CSRF token validation, rate limiting, CSP & security headers.
+- **Database:** SQLite with foreign keys, `BEGIN IMMEDIATE` booking transactions, and partial unique index `uq_active_slot(doctor_id, appointment_date, slot_time)` preventing double booking.
+- **Machine Learning & Reports:** scikit-learn 1.8, NumPy, ReportLab PDF generation.
 
-**Help learners explore how scheduling factors relate to missed visits in a fictional clinic.**
-
-## What the project does
-- Beginner-friendly Flask dashboard with a step-by-step explanation and a prediction form.
-- Compares majority-class baseline, logistic regression and random forest.
-- Uses 1,200 reproducible, explicitly synthetic training examples; reports validation and holdout metrics.
-- Provides automated tests, a Windows executable build workflow and Render deployment configuration.
-
-## Step-by-Step Walkthrough & Live Outputs
-
-### Step 1 — Flask Scheduling Dashboard
-Landing page introducing the appointment no-show simulation workflow, input form, and model safeguards.
-
-![MediSlot Home Dashboard](docs/screenshots/01-home.png)
-
-### Step 2 — Real-Time No-Show Risk Prediction
-Submitting sample scheduling inputs (`lead_days: 45`, `prior_missed_demo: 4`, `reminder: No`, `Afternoon`, `Monday`) returns a `62%` higher synthetic no-show score from the selected Logistic regression model.
-
-![MediSlot No-Show Prediction Output](docs/screenshots/02-prediction.png)
-
-### Step 3 — REST API & Live JSON Exchange Inspector
-Built-in API inspector showing the live `POST /api/v1/predict` JSON request payload and `HTTP 200` response returned by the Flask server.
-
-![MediSlot REST API Inspector](docs/screenshots/03-api-inspector.png)
-
-## Working flow
-```mermaid
-flowchart LR
-    A[Demo inputs] --> B[Flask REST API validation]
-    B --> C[Feature vector]
-    C --> D[Selected model]
-    D --> E[Educational output]
+```text
+Browser UI (Patient / Doctor / Admin / Live Demo)
+   │
+   ▼
+Flask App + CSRF + RBAC + Rate Limiter
+   ├──► SQLite (Users, Departments, Doctors, Appointments, Waitlist, Reminders)
+   └──► scikit-learn Pipeline (11 booking-time features -> Risk % + XAI Factors)
 ```
 
-## Technology stack
-Python 3.12, Flask, REST API (JSON), scikit-learn, HTML, CSS, JavaScript, Gunicorn, Waitress, GitHub Actions.
+---
 
-## Quick start
-Install Python 3.12. Download the repository as a ZIP and extract it, or clone it using: 
+## Dataset Source, License & Preprocessing
+- **Dataset:** Medical Appointment No Shows (Vitória, Brazil) — [Kaggle](https://www.kaggle.com/datasets/joniarroba/noshowappointments) / [OpenML ID 43439](https://www.openml.org/d/43439)
+- **License:** `CC BY-NC-SA 4.0`
+- **Record Counts:** `110,527` original → `2,000` cleaned, patient-unique records (`1,200` train / `400` validation / `400` test; `19.5%` no-show rate).
+- **Leakage Prevention:** Restricted to 1 record per unique `PatientId`, ordered chronologically by `AppointmentDay`, using only features known at booking time (`lead_days`, `age`, `gender_f`, `scholarship`, `hypertension`, `diabetes`, `alcoholism`, `handicap`, `sms_received`, `appointment_weekday`, `scheduled_hour`).
+- **Separate Demonstration Database:** Fictional clinic doctors, patients, `+91-0000-...` numbers, and `@example.com` emails are stored separately from the Vitória research dataset.
 
-```bash
-git clone https://github.com/Akshay-M-Gupta/MediSlot-A-smart-appointment-scheduling-and-no-show-awareness..git
-cd "MediSlot-A-smart-appointment-scheduling-and-no-show-awareness."
-```
+---
 
-Open a terminal inside the project.
+## Verified Model Evaluation (`docs/evaluation.json`)
+| Model | Val ROC-AUC | Test ROC-AUC | Accuracy | Precision | Recall | F1 | Brier |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Majority baseline | 0.500 | 0.500 | 0.845 | 0.000 | 0.000 | 0.000 | 0.1550 |
+| Logistic regression (balanced) | 0.671 | 0.664 | 0.618 | 0.224 | 0.597 | 0.326 | 0.2438 |
+| Logistic regression (calibrated) | 0.668 | 0.662 | 0.850 | 1.000 | 0.032 | 0.062 | 0.1284 |
+| **Random forest (balanced)** *(Selected)* | **0.735** | **0.723** | **0.675** | **0.257** | **0.581** | **0.356** | **0.1835** |
 
-```bash
-python -m venv .venv
-```
+*Test Confusion Matrix (Selected Model):* `TN=234, FP=104, FN=26, TP=36`.
 
-Activate with `.venv\Scripts\activate` on Windows or `source .venv/bin/activate` on macOS/Linux.
+---
 
+## Local Setup, Training & Testing
 ```bash
 pip install -r requirements.txt
-python app.py
-```
-
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). No API key or database setup is needed.
-
-## REST API documentation
-
-| Method | Endpoint | Response |
-| --- | --- | --- |
-| GET | `/health/` | Service status |
-| GET | `/api/v1/models` | Evaluation metrics and selected model |
-| POST | `/api/v1/predict` | Simulated score, model name and educational warning |
-
-Example JSON submitted to `POST /api/v1/predict` with header `Content-Type: application/json`:
-
-```json
-{"lead_days":14,"prior_missed_demo":0,"reminder":1,"morning":1,"weekday":0}
-```
-
-The API returns 200 for valid inputs, 400 for invalid or malformed JSON, 415 for unsupported content type and 413 for an oversized request. All fields are required; extra fields are rejected. The website calls this endpoint directly and includes a visible JSON request/response inspector.
-
-## Windows standalone executable
-After this project is on GitHub, run the **Windows standalone executable** workflow in Actions. Download and extract the workflow artifact, then double-click the EXE. The app launches a local browser on an automatically selected port; keep its console open and press Ctrl+C to exit. No separate Python install should be necessary for a successful Windows x64 build. The workflow uses a Windows runner and smoke-tests the actual compiled executable. Windows SmartScreen or antivirus may warn about an unsigned file; verify the source before running. Compatibility on every device is not guaranteed.
-
-The source package itself does not contain a compiled Windows executable.
-
-## Research methodology
-- Fixed random seed; generated records and labels, not observations from real people or websites.
-- Stratified 60/20/20 train/validation/test split.
-- Select a model by validation F1; report each candidate's untouched test accuracy, precision, recall and F1. Refit the selected model on train plus validation for the demo.
-- Scores are not calibrated real-world probabilities.
-- See [evaluation results](docs/evaluation.json) and [synthetic sample CSV](data/synthetic_demo.csv). Reproduce with `python scripts/export_study.py`.
-
-## Testing
-```bash
-python -m unittest discover -s tests
+python scripts/export_study.py
+python -m compileall app.py analysisapp
+python -m unittest discover -s tests -v
 python launcher.py --smoke-test
 ```
+**Environment Variables:** `FLASK_SECRET_KEY` (required in production), `MEDISLOT_DB_PATH` (optional SQLite path), `MEDISLOT_ADMIN_EMAIL` / `MEDISLOT_ADMIN_PASSWORD` (optional overrides).
 
-## Deployment
-The included `render.yaml` describes a free Render web service. Import the repository as a Blueprint, review the Free plan, and deploy. No paid database is required. Free hosting can sleep and has usage limits. A deployment URL is not available until hosting succeeds.
-
-## Project structure
-- `app.py`: Flask web application and versioned REST endpoints
-- `analysisapp/`: deterministic dataset and ML training
-- `tests/`: API and integration tests
-- `templates/`, `static/`: interface
-- `data/`, `docs/`, `scripts/`: research artifacts
-- `.github/workflows/`: CI and Windows packaging
-- `launcher.py`: local-only desktop launch entry point
+---
 
 ## Limitations
-Never use predictions for real patient scheduling, clinical triage or eligibility. Synthetic results are not evidence of real-world accuracy. Real data requires lawful access, careful independent validation and privacy safeguards.
-
-## Contributions and security
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). License choice is reserved for the owner.
-
-## Suggested GitHub topics
-python, flask, rest-api, healthcare-analytics, appointment-scheduling, no-show-prediction, machine-learning, scikit-learn, research-project
+- Historical data comes from 2016 public clinics in Vitória, Brazil and lacks visit specialty, traffic, or weather context.
+- Notifications are simulated in-app/DB logs unless connected to an external SMS/email gateway.
+- Not clinically validated; intended for scheduling research and demonstration only.

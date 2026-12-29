@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | MediSlot{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{{ code }} — {{ title }}</h1>
+  <p class="muted">{{ message }}</p>
+  <a href="{{ url_for('index') }}" class="btn btn-primary mt-2">Return to Overview</a>
+</section>
+{% endblock %}

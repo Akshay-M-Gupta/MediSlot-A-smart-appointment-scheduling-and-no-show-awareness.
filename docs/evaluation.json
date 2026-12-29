@@ -1,36 +1,96 @@
 {
-  "dataset": "synthetic",
-  "selected": "Logistic regression",
+  "dataset": "Medical Appointment No Shows (Vitoria, Brazil)",
+  "source_url": "https://www.kaggle.com/datasets/joniarroba/noshowappointments",
+  "license": "CC BY-NC-SA 4.0",
+  "selected_model": "Random forest (balanced)",
+  "features": [
+    "lead_days",
+    "age",
+    "gender_f",
+    "scholarship",
+    "hypertension",
+    "diabetes",
+    "alcoholism",
+    "handicap",
+    "sms_received",
+    "appointment_weekday",
+    "scheduled_hour"
+  ],
   "counts": {
-    "train": 720,
-    "validation": 240,
-    "test": 240,
-    "total": 1200
+    "train": 1200,
+    "validation": 400,
+    "test": 400,
+    "total": 2000,
+    "positive_rate": 0.195
   },
   "metrics": [
     {
       "name": "Majority baseline",
-      "validation": 0.0,
-      "accuracy": 0.621,
+      "validation_roc_auc": 0.5,
+      "validation_f1": 0.0,
+      "accuracy": 0.845,
       "precision": 0.0,
       "recall": 0.0,
-      "f1": 0.0
+      "f1": 0.0,
+      "roc_auc": 0.5,
+      "brier": 0.155,
+      "confusion": {
+        "tn": 338,
+        "fp": 0,
+        "fn": 62,
+        "tp": 0
+      }
     },
     {
-      "name": "Logistic regression",
-      "validation": 0.618,
-      "accuracy": 0.658,
-      "precision": 0.557,
-      "recall": 0.484,
-      "f1": 0.518
+      "name": "Logistic regression (balanced)",
+      "validation_roc_auc": 0.671,
+      "validation_f1": 0.385,
+      "accuracy": 0.618,
+      "precision": 0.224,
+      "recall": 0.597,
+      "f1": 0.326,
+      "roc_auc": 0.664,
+      "brier": 0.2438,
+      "confusion": {
+        "tn": 210,
+        "fp": 128,
+        "fn": 25,
+        "tp": 37
+      }
     },
     {
-      "name": "Random forest",
-      "validation": 0.617,
-      "accuracy": 0.637,
-      "precision": 0.532,
-      "recall": 0.363,
-      "f1": 0.431
+      "name": "Logistic regression (calibrated)",
+      "validation_roc_auc": 0.668,
+      "validation_f1": 0.049,
+      "accuracy": 0.85,
+      "precision": 1.0,
+      "recall": 0.032,
+      "f1": 0.062,
+      "roc_auc": 0.662,
+      "brier": 0.1284,
+      "confusion": {
+        "tn": 338,
+        "fp": 0,
+        "fn": 60,
+        "tp": 2
+      }
+    },
+    {
+      "name": "Random forest (balanced)",
+      "validation_roc_auc": 0.735,
+      "validation_f1": 0.435,
+      "accuracy": 0.675,
+      "precision": 0.257,
+      "recall": 0.581,
+      "f1": 0.356,
+      "roc_auc": 0.723,
+      "brier": 0.1835,
+      "confusion": {
+        "tn": 234,
+        "fp": 104,
+        "fn": 26,
+        "tp": 36
+      }
     }
   ]
 }

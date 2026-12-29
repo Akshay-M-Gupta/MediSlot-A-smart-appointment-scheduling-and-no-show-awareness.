@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Patient Portal | MediSlot{% endblock %}
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1>Patient Appointment Portal</h1>
+    <p class="muted">{{ current_user.full_name }} · ID: <code>{{ current_user.medical_id }}</code> · {{ current_user.email }}</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Book an Appointment</h2>
+    <form method="get" action="{{ url_for('patient_dashboard') }}" class="slot-filter">
+      <div>
+        <label for="filter_doctor">Select Doctor &amp; Department</label>
+        <select id="filter_doctor" name="doctor_id">
+          {% for d in doctors %}
+            <option value="{{ d.id }}" {% if d.id == selected_doctor_id %}selected{% endif %}>
+              {{ d.full_name }} — {{ d.department_name }} {% if not d.is_available %}(Unavailable){% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="filter_date">Appointment Date</label>
+        <input id="filter_date" name="date" type="date" value="{{ selected_date }}" min="{{ today_iso }}">
+      </div>
+      <button type="submit" class="btn btn-outline">Check Available Slots</button>
+    </form>
+
+    <form method="post" action="{{ url_for('patient_book') }}" class="mt-3 form-stack">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="doctor_id" value="{{ selected_doctor_id }}">
+      <input type="hidden" name="appointment_date" value="{{ selected_date }}">
+      <label>Available Time Slots for {{ selected_date }}</label>
+      <div class="slot-grid">
+        {% for s in slots %}
+          <label class="slot-pill {% if not s.available %}slot-taken{% endif %}">
+            <input type="radio" name="slot_time" value="{{ s.slot }}" {% if not s.available %}disabled{% endif %} required>
+            <span>{{ s.slot }}{% if not s.available %} (Booked){% endif %}</span>
+          </label>
+        {% endfor %}
+      </div>
+      <label for="reason">Visit Reason</label>
+      <input id="reason" name="reason" maxlength="160" placeholder="e.g., Routine follow-up consultation" required>
+      <label class="checkbox-row">
+        <input type="checkbox" name="sms_opt_in" value="1" checked>
+        <span>Schedule automated reminders (24h &amp; 2h prior — simulated in-app)</span>
+      </label>
+      <button type="submit" class="btn btn-primary">Confirm Appointment</button>
+    </form>
+
+    <details class="mt-3">
+      <summary>Need a booked slot? Join Waiting List</summary>
+      <form method="post" action="{{ url_for('patient_waitlist') }}" class="form-stack mt-2">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="doctor_id" value="{{ selected_doctor_id }}">
+        <input type="hidden" name="preferred_date" value="{{ selected_date }}">
+        <label for="wl_slot">Preferred Slot</label>
+        <select id="wl_slot" name="slot_time">
+          {% for s in slots %}
+            <option value="{{ s.slot }}">{{ s.slot }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-outline btn-sm">Join Waiting List</button>
+      </form>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>Patient Profile</h2>
+    <form method="post" action="{{ url_for('patient_profile_update') }}" class="form-stack">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label for="p_name">Full Name</label>
+      <input id="p_name" name="full_name" value="{{ current_user.full_name }}" required>
+      <div class="grid-2-tight">
+        <div>
+          <label for="p_age">Age</label>
+          <input id="p_age" name="age" type="number" min="0" max="115" value="{{ current_user.age }}">
+        </div>
+        <div>
+          <label for="p_gender">Gender</label>
+          <select id="p_gender" name="gender">
+            <option value="F" {% if current_user.gender == 'F' %}selected{% endif %}>Female</option>
+            <option value="M" {% if current_user.gender == 'M' %}selected{% endif %}>Male</option>
+          </select>
+        </div>
+      </div>
+      <label for="p_phone">Contact Number</label>
+      <input id="p_phone" name="phone" value="{{ current_user.phone }}">
+      <label for="p_addr">Address</label>
+      <input id="p_addr" name="address" value="{{ current_user.address }}">
+      <div class="checkbox-group">
+        <label class="checkbox-row"><input type="checkbox" name="hypertension" {% if current_user.hypertension %}checked{% endif %}> Hypertension</label>
+        <label class="checkbox-row"><input type="checkbox" name="diabetes" {% if current_user.diabetes %}checked{% endif %}> Diabetes</label>
+        <label class="checkbox-row"><input type="checkbox" name="scholarship" {% if current_user.scholarship %}checked{% endif %}> Social Assistance</label>
+      </div>
+      <button type="submit" class="btn btn-outline">Save Profile</button>
+    </form>
+  </section>
+</div>
+
+<section class="card mt-4">
+  <h2>My Appointments &amp; Confirmation Downloads</h2>
+  {% if appointments %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Doctor &amp; Dept</th>
+            <th>Date &amp; Time</th>
+            <th>Status</th>
+            <th>Estimated No-Show Risk</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in appointments %}
+            <tr>
+              <td><code>{{ a.confirmation_code }}</code></td>
+              <td><strong>{{ a.doctor_name }}</strong><br><small class="muted">{{ a.department_name }}</small></td>
+              <td>{{ a.appointment_date }}<br><small>{{ a.slot_time }}</small></td>
+              <td><span class="status-badge status-{{ a.status }}">{{ a.status|replace('_', ' ')|title }}</span></td>
+              <td>
+                <strong>{{ a.risk_score }}%</strong> ({{ a.risk_level }})
+                {% if a.risk_factors %}
+                  <br><small class="muted">{{ a.risk_factors[0].explanation }}</small>
+                {% endif %}
+              </td>
+              <td>
+                <div class="action-col">
+                  <a class="btn btn-xs btn-outline" href="{{ url_for('appointment_pdf', appt_id=a.id) }}">Confirmation PDF</a>
+                  {% if a.status in ['booked', 'confirmed', 'rescheduled'] %}
+                    <details>
+                      <summary class="btn btn-xs btn-ghost">Reschedule</summary>
+                      <form method="post" action="{{ url_for('patient_reschedule', appt_id=a.id) }}" class="mini-form">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                        <input type="date" name="new_date" value="{{ a.appointment_date }}" min="{{ today_iso }}" required>
+                        <select name="new_slot">
+                          {% for s in slots %}
+                            <option value="{{ s.slot }}">{{ s.slot }}</option>
+                          {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-xs btn-primary">Save</button>
+                      </form>
+                    </details>
+                    <form method="post" action="{{ url_for('patient_cancel', appt_id=a.id) }}">
+                      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-xs btn-danger">Cancel</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No appointments recorded yet. Book a slot above to test confirmation, risk estimation, and reminders.</p>
+  {% endif %}
+</section>
+
+<div class="grid-2 mt-4">
+  <section class="card">
+    <h2>Waiting List</h2>
+    {% if waitlist_items %}
+      <ul class="clean-list">
+        {% for w in waitlist_items %}
+          <li>
+            <strong>{{ w.doctor_name }}</strong> · {{ w.preferred_date }} at {{ w.slot_time }}
+            <span class="status-badge status-{{ w.status }}">{{ w.status|title }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">You are not currently on any waiting list.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Appointment Reminders (Simulated)</h2>
+    {% if reminders %}
+      <ul class="clean-list">
+        {% for r in reminders %}
+          <li>
+            <code>{{ r.confirmation_code }}</code> · <span class="status-badge status-{{ r.status }}">{{ r.status|replace('_', ' ')|title }}</span>
+            <br><small class="muted">{{ r.message }} (Scheduled: {{ r.scheduled_for }})</small>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No reminders scheduled yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

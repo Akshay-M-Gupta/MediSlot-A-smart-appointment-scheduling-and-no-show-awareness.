@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}How It Works, Model Comparison &amp; API Docs | MediSlot{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>How MediSlot Works &amp; Technical Overview</h1>
+  <p class="muted">End-to-end architecture across Flask, transactional SQLite, scikit-learn, and Explainable AI.</p>
+  <div class="arch-flow">
+    <div class="flow-node"><strong>1. Browser UI</strong><br><small>Patient / Doctor / Admin / Live Demo</small></div>
+    <span class="flow-arrow" aria-hidden="true">→</span>
+    <div class="flow-node"><strong>2. Flask &amp; RBAC</strong><br><small>CSRF, Rate Limits, Session Isolation</small></div>
+    <span class="flow-arrow" aria-hidden="true">→</span>
+    <div class="flow-node"><strong>3. SQLite Transactions</strong><br><small>Unique Active Slot Index + Reminders</small></div>
+    <span class="flow-arrow" aria-hidden="true">→</span>
+    <div class="flow-node"><strong>4. ML &amp; XAI Pipeline</strong><br><small>11 Booking-Time Features → {{ winner }}</small></div>
+  </div>
+</section>
+
+<section class="card mt-4">
+  <h2>Model Comparison &amp; Evaluation</h2>
+  <p class="muted">
+    Chronological &amp; patient-unique split on <strong>{{ counts.total }}</strong> real records:
+    Train {{ counts.train }} · Validation {{ counts.validation }} · Test {{ counts.test }} (No-show rate: {{ (counts.positive_rate * 100)|round(1) }}%).
+    Model selection uses validation ROC-AUC and F1; test metrics below are measured strictly on the held-out test set.
+  </p>
+  <p><strong>Selected Model:</strong> {{ winner }}</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Val ROC-AUC</th>
+          <th>Test ROC-AUC</th>
+          <th>Accuracy</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>F1</th>
+          <th>Brier Score</th>
+          <th>Confusion Matrix (TN/FP/FN/TP)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in scores %}
+          <tr {% if s.name == winner %}class="row-selected"{% endif %}>
+            <td><strong>{{ s.name }}</strong></td>
+            <td>{{ s.validation_roc_auc }}</td>
+            <td>{{ s.roc_auc }}</td>
+            <td>{{ s.accuracy }}</td>
+            <td>{{ s.precision }}</td>
+            <td>{{ s.recall }}</td>
+            <td>{{ s.f1 }}</td>
+            <td>{{ s.brier }}</td>
+            <td>{{ s.confusion.tn }} / {{ s.confusion.fp }} / {{ s.confusion.fn }} / {{ s.confusion.tp }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small mt-2">
+    Why {{ winner }} was chosen: Balanced class weighting handles the ~20% minority no-show class while preserving discrimination (ROC-AUC) and calibrated probability estimates (lower Brier score).
+  </p>
+</section>
+
+<section id="api-docs" class="card mt-4">
+  <h2>REST API Documentation</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Parameters &amp; Response</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>GET</td><td><code>/health/</code></td><td>Public</td>
+          <td>Returns <code>{"status":"ok","app":"MediSlot","version":"2.0.0"}</code></td>
+        </tr>
+        <tr>
+          <td>GET</td><td><code>/api/v1/models</code></td><td>Public</td>
+          <td>Returns dataset metadata, split counts, and all tested model evaluation metrics.</td>
+        </tr>
+        <tr>
+          <td>POST</td><td><code>/api/v1/predict</code></td><td>Public (Rate-limited)</td>
+          <td>JSON payload with <code>lead_days</code>, <code>age</code>, <code>sms_received</code>, etc. Returns <code>score</code>, <code>risk_level</code>, and <code>top_factors</code>.</td>
+        </tr>
+        <tr>
+          <td>GET</td><td><code>/api/v1/slots</code></td><td>Public</td>
+          <td>Query params <code>?doctor_id=1&amp;date=YYYY-MM-DD</code>. Returns live available/booked clinic time slots.</td>
+        </tr>
+        <tr>
+          <td>GET</td><td><code>/api/v1/dataset</code></td><td>Public</td>
+          <td>Query params <code>?q=&amp;outcome=all|noshow|attended&amp;page=1</code>. Paginated real-world records.</td>
+        </tr>
+        <tr>
+          <td>GET</td><td><code>/appointments/&lt;id&gt;/confirmation.pdf</code></td><td>Role-gated</td>
+          <td>Downloads PDF appointment confirmation matching persisted SQLite booking details.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card mt-4">
+  <h2>About This Project</h2>
+  <ul class="clean-list">
+    <li><strong>Purpose:</strong> Scheduling, waitlist, reminder planning, and explainable no-show risk estimation for clinic operations research.</li>
+    <li><strong>Development Level:</strong> Research-Based Functional MVP (not clinically validated; predictions never deny care).</li>
+    <li><strong>Stack:</strong> Python, Flask, SQLite (transactional constraints), scikit-learn, ReportLab PDF, HTML/CSS/JS.</li>
+    <li><strong>Dataset:</strong> {{ meta.name }} ({{ meta.selected_records }} curated records from {{ meta.original_records }}, {{ meta.license }}).</li>
+    <li><strong>Developer:</strong> Akshay Gupta (<a href="https://github.com/Akshay-M-Gupta/MediSlot-A-smart-appointment-scheduling-and-no-show-awareness." target="_blank" rel="noopener noreferrer">GitHub Repository</a>)</li>
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Admin Analytics &amp; Management | MediSlot{% endblock %}
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1>Administrator Operations &amp; Analytics</h1>
+    <p class="muted">Manage departments, doctors, patients, appointments, and downloadable reports.</p>
+  </div>
+  <div class="cta-row">
+    <a class="btn btn-outline btn-sm" href="{{ url_for('admin_export_csv') }}">Download CSV Report</a>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('admin_export_pdf') }}">Download PDF Report</a>
+  </div>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi-box"><span>Total Appointments</span><strong>{{ summary.total }}</strong></div>
+  <div class="kpi-box"><span>Active Bookings</span><strong>{{ summary.active }}</strong></div>
+  <div class="kpi-box"><span>Recorded No-Show Rate</span><strong>{{ summary.no_show_rate }}%</strong></div>
+  <div class="kpi-box"><span>Mean Predicted Risk</span><strong>{{ summary.avg_risk }}%</strong></div>
+</div>
+
+<section class="card mt-4">
+  <div class="section-header">
+    <h2>Appointment Search, Filter &amp; Pagination</h2>
+    <form method="get" action="{{ url_for('admin_dashboard') }}" class="filter-row">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search code, patient, doctor...">
+      <select name="status">
+        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Statuses</option>
+        <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed</option>
+        <option value="booked" {% if status_filter == 'booked' %}selected{% endif %}>Booked</option>
+        <option value="rescheduled" {% if status_filter == 'rescheduled' %}selected{% endif %}>Rescheduled</option>
+        <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+        <option value="no_show" {% if status_filter == 'no_show' %}selected{% endif %}>No-Show</option>
+        <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    </form>
+  </div>
+  {% if appointments %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Code</th><th>Patient</th><th>Doctor</th><th>Department</th><th>Date &amp; Slot</th><th>Status</th><th>Risk</th></tr>
+        </thead>
+        <tbody>
+          {% for a in appointments %}
+            <tr>
+              <td><code>{{ a.confirmation_code }}</code></td>
+              <td>{{ a.patient_name }}<br><small class="muted">{{ a.medical_id }}</small></td>
+              <td>{{ a.doctor_name }}</td>
+              <td>{{ a.department_name }}</td>
+              <td>{{ a.appointment_date }} {{ a.slot_time }}</td>
+              <td><span class="status-badge status-{{ a.status }}">{{ a.status|replace('_', ' ')|title }}</span></td>
+              <td>{{ a.risk_score }}% ({{ a.risk_level }})</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <span>Page {{ page }} of {{ pages }}</span>
+      <div>
+        {% if page > 1 %}
+          <a class="btn btn-xs btn-outline" href="{{ url_for('admin_dashboard', q=q, status=status_filter, page=page-1) }}">Previous</a>
+        {% endif %}
+        {% if page < pages %}
+          <a class="btn btn-xs btn-outline" href="{{ url_for('admin_dashboard', q=q, status=status_filter, page=page+1) }}">Next</a>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <p class="muted">No matching appointments found.</p>
+  {% endif %}
+</section>
+
+<div class="grid-2 mt-4">
+  <section class="card">
+    <h2>Departments</h2>
+    <ul class="clean-list">
+      {% for dep in departments %}
+        <li><strong>{{ dep.name }}</strong> — <small class="muted">{{ dep.description }}</small></li>
+      {% endfor %}
+    </ul>
+    <form method="post" action="{{ url_for('admin_add_department') }}" class="form-stack mt-3">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label for="dep_name">Add Department</label>
+      <input id="dep_name" name="name" placeholder="e.g., Ophthalmology" required>
+      <input name="description" placeholder="Short department description">
+      <button type="submit" class="btn btn-outline btn-sm">Add Department</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Doctors &amp; Availability</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Doctor</th><th>Department</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for doc in doctors %}
+            <tr>
+              <td>{{ doc.full_name }}</td>
+              <td>{{ doc.department_name }}</td>
+              <td>{% if doc.is_available %}Available{% else %}Unavailable{% endif %}</td>
+              <td>
+                <form method="post" action="{{ url_for('admin_toggle_doctor', doctor_id=doc.id) }}">
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-xs btn-outline">Toggle</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

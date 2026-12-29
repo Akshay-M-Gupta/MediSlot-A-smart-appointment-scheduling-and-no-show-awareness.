@@ -7,3 +7,4 @@ build/
 dist/
 *.spec
 *.sqlite3
+*.db

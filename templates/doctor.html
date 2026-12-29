@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard | MediSlot{% endblock %}
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1>Doctor Schedule &amp; Attendance Dashboard</h1>
+    <p class="muted">{{ doctor.full_name }} · {{ doctor.department_name }} · License: <code>{{ doctor.license_code }}</code></p>
+  </div>
+  <form method="post" action="{{ url_for('dispatch_due_reminders') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-primary btn-sm">Run Reminder Queue (Simulated)</button>
+  </form>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi-box"><span>Today's Active Visits</span><strong>{{ summary.today }}</strong></div>
+  <div class="kpi-box"><span>7-Day Upcoming</span><strong>{{ summary.week }}</strong></div>
+  <div class="kpi-box"><span>Elevated Risk Visits</span><strong>{{ summary.elevated }}</strong></div>
+  <div class="kpi-box"><span>Total Visible Visits</span><strong>{{ summary.total }}</strong></div>
+</div>
+
+<div class="grid-2 mt-4">
+  <section class="card">
+    <h2>Doctor Profile &amp; Availability</h2>
+    <form method="post" action="{{ url_for('doctor_profile_update') }}" class="form-stack">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label for="d_spec">Specialization</label>
+      <input id="d_spec" name="specialization" value="{{ doctor.specialization }}" required>
+      <label for="d_days">Working Days</label>
+      <input id="d_days" name="work_days" value="{{ doctor.work_days }}" required>
+      <label for="d_bio">Bio</label>
+      <input id="d_bio" name="bio" value="{{ doctor.bio }}">
+      <label class="checkbox-row">
+        <input type="checkbox" name="is_available" {% if doctor.is_available %}checked{% endif %}>
+        <span>Accepting new appointments</span>
+      </label>
+      <button type="submit" class="btn btn-outline">Save Doctor Settings</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Reminder &amp; Planning Policy</h2>
+    <p class="muted">
+      Predicted no-show scores help clinic staff prioritize reminder outreach and waitlist readiness.
+      They are never used to deny, cancel, or deprioritize patient access.
+    </p>
+    <ul class="clean-list mt-2">
+      <li><strong>Low Risk (&lt;25%):</strong> Standard confirmation.</li>
+      <li><strong>Moderate Risk (25–44%):</strong> Ensure 24-hour reminder is active.</li>
+      <li><strong>Elevated Risk (≥45%):</strong> Send 24h + 2h reminders and offer quick rescheduling.</li>
+    </ul>
+  </section>
+</div>
+
+<section class="card mt-4">
+  <h2>Appointments &amp; Attendance Tracking</h2>
+  {% if appointments %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Patient</th>
+            <th>Doctor &amp; Schedule</th>
+            <th>No-Show Risk &amp; Factors</th>
+            <th>Status</th>
+            <th>Update Attendance</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in appointments %}
+            <tr>
+              <td><code>{{ a.confirmation_code }}</code></td>
+              <td><strong>{{ a.patient_name }}</strong><br><small class="muted">{{ a.medical_id }} · {{ a.age }}y {{ a.gender }}</small></td>
+              <td>{{ a.doctor_name }}<br><small>{{ a.appointment_date }} {{ a.slot_time }}</small></td>
+              <td>
+                <strong>{{ a.risk_score }}%</strong> ({{ a.risk_level }})
+                {% if a.risk_factors %}
+                  <br><small class="muted">{{ a.risk_factors[0].explanation }}</small>
+                {% endif %}
+              </td>
+              <td><span class="status-badge status-{{ a.status }}">{{ a.status|replace('_', ' ')|title }}</span></td>
+              <td>
+                <form method="post" action="{{ url_for('doctor_update_status', appt_id=a.id) }}" class="mini-form">
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                  <select name="status">
+                    <option value="confirmed" {% if a.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                    <option value="completed" {% if a.status == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="no_show" {% if a.status == 'no_show' %}selected{% endif %}>No-Show</option>
+                    <option value="cancelled" {% if a.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                  </select>
+                  <button type="submit" class="btn btn-xs btn-primary">Update</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No appointments currently scheduled.</p>
+  {% endif %}
+</section>
+{% endblock %}
