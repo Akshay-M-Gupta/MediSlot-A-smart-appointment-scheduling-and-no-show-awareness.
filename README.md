@@ -75,6 +75,12 @@ python launcher.py --smoke-test
 
 ---
 
+## Live Screenshots
+![MediSlot Overview](docs/screenshots/01-home.png)
+![MediSlot Mobile View](docs/screenshots/02-mobile.png)
+
+---
+
 ## Limitations
 - Historical data comes from 2016 public clinics in Vitória, Brazil and lacks visit specialty, traffic, or weather context.
 - Notifications are simulated in-app/DB logs unless connected to an external SMS/email gateway.
